@@ -1,0 +1,353 @@
+{
+  "info": {
+    "name": "Logistics API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "const j = pm.response.json(); const set = (k, v) => v && pm.collectionVariables.set(k, v);",
+          "if (j.token) set(j.user.role === 'admin' ? 'adminToken' : 'customerToken', j.token);",
+          "if (pm.request.method === 'POST' && j.shipment) { set('shipmentId', j.shipment._id); set('trackingId', j.shipment.trackingId); set('otp', j.shipment.deliveryOtp); }",
+          "if (j.rider) set('riderId', j.rider._id);"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@demo.com\",\n  \"password\": \"secret123\",\n  \"phone\": \"03001112222\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Login customer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"customer@demo.com\",\n  \"password\": \"Customer@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Login admin",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@demo.com\",\n  \"password\": \"Admin@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "My profile",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Create shipment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender\": {\n    \"name\": \"Ali\",\n    \"phone\": \"03001234567\",\n    \"city\": \"Karachi\",\n    \"address\": \"House 1, Main Road\"\n  },\n  \"receiver\": {\n    \"name\": \"Sara\",\n    \"phone\": \"03001234567\",\n    \"city\": \"Lahore\",\n    \"address\": \"House 1, Main Road\"\n  },\n  \"packageDetails\": {\n    \"category\": \"Documents\",\n    \"weightKg\": 2.5,\n    \"deliveryType\": \"Express\"\n  },\n  \"paymentMethod\": \"COD\",\n  \"codAmount\": 1500\n}"
+        }
+      }
+    },
+    {
+      "name": "Track (public)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/shipments/track/{{trackingId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "My shipments",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/shipments/my-shipments?status=Pending",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Stats",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/stats",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "All shipments",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/shipments?search=Karachi&page=1&limit=10",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Add rider",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/admin/riders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Bilal\",\n  \"phone\": \"03112223334\",\n  \"city\": \"Lahore\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List riders",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/riders",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Assign rider",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}/assign",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"riderId\": \"{{riderId}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Update status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"In Transit\",\n  \"note\": \"Left Karachi hub\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Deliver with OTP",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Delivered\",\n  \"otp\": \"{{otp}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Settle COD",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}/settle-cod",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Create second shipment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/shipments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sender\": {\n    \"name\": \"Ali\",\n    \"phone\": \"03001234567\",\n    \"city\": \"Karachi\",\n    \"address\": \"House 1, Main Road\"\n  },\n  \"receiver\": {\n    \"name\": \"Sara\",\n    \"phone\": \"03001234567\",\n    \"city\": \"Lahore\",\n    \"address\": \"House 1, Main Road\"\n  },\n  \"packageDetails\": {\n    \"category\": \"Documents\",\n    \"weightKg\": 2.5,\n    \"deliveryType\": \"Express\"\n  },\n  \"paymentMethod\": \"COD\",\n  \"codAmount\": 1500\n}"
+        }
+      }
+    },
+    {
+      "name": "Cancel shipment",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/shipments/{{shipmentId}}/cancel",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Delete shipment",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ]
+      }
+    }
+  ]
+}
